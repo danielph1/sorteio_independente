@@ -3,7 +3,7 @@
  * Este identificador é fixo por projeto/site, não editável pelo visitante.
  * A função register_entry(p jsonb) do Supabase já persiste p.source em entries.source.
  */
-export const SITE_ID = 'sorteio_independente';
+export const SITE_ID = 'SITE_02';
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'] as const;
 const MAX_SOURCE_LENGTH = 300; // mesmo limite aplicado pela RPC atual
@@ -16,7 +16,7 @@ function cleanTrackingValue(raw: string): string {
 }
 
 /**
- * Exemplo: sorteio_independente|utm_source=instagram|utm_medium=paid
+ * Exemplo: SITE_02|utm_source=instagram|utm_medium=paid
  * O prefixo é fixo, mesmo se algum parâmetro UTM for alterado na URL.
  */
 export function buildCadastroSource(queryString: string): string {

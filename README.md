@@ -1,49 +1,42 @@
-# sorteio_independente — formulário de cadastro
+# Site 2 — Sorteio Cesta Bebê, banco separado
 
-Somente o formulário da referência, com Termos de Uso em janela modal.
+Este projeto é **independente do Site 1**. Não utilize nenhuma URL ou chave do Supabase anterior.
 
-## Banco de dados existente
+## 1. Banco novo
+Crie um novo projeto no Supabase. Abra o SQL Editor **desse projeto novo** e execute **somente** `supabase/01_BANCO_NOVO_SITE_02.sql`.
+O arquivo cria `entries`, `draws`, `settings`, `federal_history`, `audit_log`, `admin_users`, sequência e funções.
+Cada participante ganha um número de 00000 a 99999 exclusivo do **Site 2**; CPF único neste banco.
+O primeiro banco e seus cadastros não são migrados nem alterados.
 
-Este projeto usa **as funções já existentes** `public.register_entry(p jsonb)` e `public.public_status()` do Supabase e a tabela `entries` indiretamente via RPC. **Não execute SQL de migração.**
+## 2. Administrador próprio
+No novo projeto: Authentication > Users > Add user. Crie e confirme o e-mail do administrador.
+No SQL Editor do mesmo projeto, edite o e-mail em `supabase/02_CADASTRAR_ADMIN.sql` e execute.
+O login do primeiro projeto não é automaticamente copiado: são usuários Auth separados.
 
-**Importante:** o banco atualmente possui um único sorteio (draw `id = 1`), e as funções registram nele. Por isso os dois sites compartilham os mesmos participantes, CPF, números e sorteio. Para campanhas independentes é necessária uma futura mudança planejada do banco e das funções (não incluída neste ZIP).
+## 3. Configurar Vercel (projeto do Site 2)
+Vercel > Project > Settings > Environment Variables. Substitua as variáveis antigas:
 
-## Configurar Vercel
+- `VITE_SUPABASE_URL` = URL do **novo** projeto sem `/rest/v1/` — tipo Config.
+- `VITE_SUPABASE_ANON_KEY` = chave **publishable** do novo projeto — tipo Config.
+- `SUPABASE_SERVICE_ROLE_KEY` = chave **secret/service_role** do novo projeto — tipo Secret, **somente backend**.
 
-- Framework: Vite
-- Root Directory: `./`
-- Install Command: `npm install`
-- Build Command: `npm run build`
-- Output Directory: `dist`
-- Variáveis: `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (somente chave pública; nunca service_role).
-- Remover a antiga `VITE_RAFFLE_ID` da Vercel se desejar, pois ela não é utilizada.
+O último segredo é necessário para `/api/admin-users` (criar administradores no painel) e `/api/sync-federal` (consultar e registrar o resultado).
+Nunca use `VITE_` no nome da chave secreta, nunca a inclua no GitHub.
 
-## Comportamento
+## 4. Publicar
+Substitua os arquivos do repo GitHub do Site 2, faça commit e push e depois Redeploy na Vercel sem reutilizar o build antigo.
+Framework Vite, diretório raiz `./`, comando de instalação `npm install`, build `npm run build`, saída `dist`.
 
-Envia nome, CPF, WhatsApp, semanas de gestação, cidade, UF, email, previsão de parto, origem, emprego formal e consentimentos à RPC `register_entry`. A resposta inclui `raffle_number`, `protocol` e `existing`. Para CPF já cadastrado, retorna o número existente enquanto o sorteio estiver aberto, conforme a função atual.
+URLs: `/` apenas cadastro; `/admin` painel com visão geral, planilha/CSV, apuração e configurações.
 
-O site **não envia WhatsApp automaticamente**; apenas exibe número e protocolo na tela. Para isso, seria necessária integração própria.
+## 5. Conferir
+No SQL Editor do banco NOVO execute `supabase/03_CONFERIR_SITE_02.sql`.
+Após um cadastro de teste no Site 2, o total de `entries` deve aumentar somente no banco novo.
+No banco antigo, nenhuma inscrição nova desse teste deve aparecer.
 
-## Antes de lançar
-
-Revise os Termos de Uso para incluir identificação da organizadora, datas, regras e forma de contato. Confirme as regras legais aplicáveis. Verifique no Supabase se os papéis públicos possuem permissão EXECUTE nas RPCs, sem expor as tabelas de participantes para leitura pública.
-
-## Instalar e testar
-
-`npm install`
-`npm run build`
-`npm run dev`
-
-## Correção da tela branca (24/11/2026)
-
-A inicialização do Supabase agora valida a URL e chave sem lançar exceção durante a importação; erros são exibidos no formulário e a árvore React possui proteção de renderização. Substitua **todos** os arquivos no GitHub, confirme a raiz com `package.json` e faça novo deploy. Se o problema persistir, inspecione o Console do navegador (F12) e os assets na aba Network.
-
-Este pacote não altera nenhuma tabela, policy nem função do banco. Teste de build não concluído: npm inacessível neste ambiente.
-
-## Atualização: favicon e Meta Pixel
-
-O favicon SVG está em `public/favicon.svg`; o aviso de modelo incompleto e o botão “Entendi” não existem. A medição Meta Pixel está integrada com autorização **opcional** no formulário. Os dados do banco permanecem os mesmos.
-
-## Atualização: origem de cadastros (24/11/2026)
-
-O site grava `source` com identificador técnico fixo `sorteio_independente` e UTMs opcionais de anúncios, sem novas variáveis de ambiente ou alterações no banco. `discovery_source` permanece sendo o campo manual “Como conheceu o sorteio?”. Veja `ORIGEM_DOS_CADASTROS.md` e `CONSULTAS_ORIGEM.sql`.
+## Notas
+- `source` é sempre identificado como `SITE_02`, e as UTMs seguem como sufixo.
+- O Pixel `1095628273514721` permanece na página, condicionado a consentimento.
+- O painel `/admin` precisa de um usuário novo do Supabase Auth deste projeto.
+- O método de sorteio e a comunicação publicitária devem refletir o regulamento e as autorizações necessárias antes do lançamento.
+- Não envie CPF/telefones de participantes para o Pixel; não exponha segredos do Supabase no navegador.
