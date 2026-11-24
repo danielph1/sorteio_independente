@@ -1,2 +1,71 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap');
 :root{font-family:'DM Sans',Arial,sans-serif;color:#19324a;background:#f9f7fa;font-synthesis:none}*{box-sizing:border-box}html,body,#root{min-height:100%;margin:0}button,input,select{font:inherit}button{cursor:pointer}.page{min-height:100vh;padding:14px 16px 15px;background-color:#f9fafc;background-image:radial-gradient(circle,rgba(196,171,191,.3) .8px,transparent 1px),linear-gradient(112deg,#fff0f3 5%,#fff8f8 43%,#e9f2fa 98%);background-size:14px 14px,100% 100%;display:flex;align-items:center;flex-direction:column}.site-brand{display:flex;gap:8px;align-items:center;margin:0 auto 24px;min-height:38px;color:#19324a}.brand-mark{width:26px;height:26px;border-radius:50%;color:#d95083;background:#fce6ee;display:grid;place-items:center;font-size:14px}.site-brand strong{display:block;font-weight:800;font-size:14px;line-height:1.15}.site-brand span{display:block;letter-spacing:.95px;font-size:8px;color:#8393a7;font-weight:700;margin-top:2px}.heading{max-width:530px;text-align:center;margin-bottom:15px}.tag{display:inline-block;background:#fce7f0;border-radius:50px;padding:4px 10px;color:#bc4571;font-weight:800;font-size:9px;letter-spacing:.65px}.heading h1{font-family:'Libre Baskerville',Georgia,serif;color:#1d3550;font-size:20px;line-height:1.4;letter-spacing:-.35px;margin:8px 0 6px}.heading p{color:#8b9aad;font-size:10px;margin:0}.form-card{background:#fff;width:398px;max-width:100%;padding:17px 16px 14px;border:1px solid #eeddd6;border-radius:17px;box-shadow:0 7px 15px rgba(56,49,67,.1)}.form-card h2{font-family:'Libre Baskerville',Georgia,serif;font-size:13px;line-height:1.35;margin:0 0 4px;font-weight:700;color:#18334d}.form-note{color:#8f98a7;font-size:9.5px;line-height:1.5;margin:0 0 9px}.form-note span{color:#6785b1}.field{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:700;color:#263e59;min-width:0}.field.full{margin-bottom:10px}.field-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;margin-bottom:10px}.field input,.field select{height:31px;min-width:0;width:100%;padding:0 9px;border:1px solid #eedbce;border-radius:10px;outline:none;background-color:white;color:#203e54;font-size:10px;font-weight:500}.field input:focus,.field select:focus{border-color:#db6b91;box-shadow:0 0 0 2px #fbe1eb}.field input::placeholder{color:#8fa0b3}.field select{appearance:auto}.field.short-field{width:52px;margin-bottom:11px}.field.short-field select{padding:0 6px}.employment{padding:0;border:none;margin:0 0 10px;min-width:0}.employment legend{font-size:10px;font-weight:700;color:#263e59;margin-bottom:5px;padding:0}.employment-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}.employment-options label{cursor:pointer;display:grid;place-items:center;height:31px;border:1px solid #eedbce;border-radius:10px;color:#68809c;font-size:10px;background:#fff}.employment-options label.picked{color:#b74670;background:#fff4f8;border-color:#d87fa0}.employment-options input{position:absolute;opacity:0;width:1px;height:1px}.employment-options label:focus-within{outline:2px solid #d87fa0;outline-offset:1px}.consent{margin:11px 0}.consent label{display:flex;align-items:flex-start;gap:7px;color:#8090a7;font-size:9px;line-height:1.45;margin-bottom:10px;font-weight:500}.consent input{margin:1px 0 0;accent-color:#e65b90;flex-shrink:0;width:12px;height:12px}.consent strong{font-weight:700;color:#687d9a}.text-link{border:0;background:none;padding:0;color:#b94877;text-decoration:underline;font-size:inherit;font-weight:700;display:inline}.hint{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:11px;background:#f4f9ff;border:1px solid #cbdcf5;color:#7e91a8;font-size:8.6px;line-height:1.55;margin:11px 0 13px}.hint svg{color:#4385d0;flex-shrink:0;margin-top:2px}.hint b{color:#556a89}.submit-button{height:34px;background:#e45f92;border:0;border-radius:100px;color:white;width:100%;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 14px rgba(213,75,120,.14);transition:background .18s}.submit-button:hover:not(:disabled){background:#d44d82}.submit-button:disabled{opacity:.57;cursor:not-allowed}.secure{text-align:center;margin:9px 0 0;font-size:9px;color:#98a4b3;display:flex;gap:5px;align-items:center;justify-content:center}.trust{display:flex;flex-wrap:wrap;gap:15px;justify-content:center;align-items:center;color:#8da0b4;font-size:9px;margin-top:10px}.trust span{display:flex;gap:5px;align-items:center}.trust span:first-child svg{color:#23b985}.trust span:nth-child(2) svg{color:#4e8ed7}.trust span:nth-child(3) svg{color:#4181c0}.error{font-size:10px;color:#a1264b;background:#fff1f4;border:1px solid #edb7c7;border-radius:9px;padding:8px 10px;margin:9px 0}.honeypot{position:absolute!important;left:-99999px;opacity:0;height:1px;width:1px}.confirmed{text-align:center;padding:30px 6px}.confirmed h2{font-size:17px;margin-top:10px}.confirmed p{font-size:11px;line-height:1.6;color:#7d90a6}.ticket-number{font-size:38px;letter-spacing:5px;display:flex;gap:9px;align-items:center;justify-content:center;color:#df598e;font-weight:800;margin:14px 0 20px}.modal-backdrop{position:fixed;inset:0;background:#14253599;display:grid;place-items:center;z-index:10;padding:18px}.modal{width:min(540px,100%);max-height:88vh;overflow-y:auto;border-radius:17px;background:white;box-shadow:0 15px 50px #08182d40;padding:20px;color:#2a4158}.modal-heading{display:flex;justify-content:space-between;align-items:center;gap:15px}.modal-heading h2{margin:0;font-family:Georgia,serif;font-size:19px}.close{border:0;background:#f3f5f8;border-radius:9px;width:31px;height:31px;display:grid;place-items:center}.modal-body p{line-height:1.65;font-size:12px;color:#455a6b}@media(max-width:480px){.page{padding:17px 12px}.site-brand{margin-bottom:24px}.heading h1{font-size:18px}.desktop-break{display:none}.form-card{padding:17px 14px}.field-grid{gap:8px}.trust{gap:6px;font-size:8px}.heading p{line-height:1.5}}
+
+/* Ajuste de escala: reproduz o conforto visual da referência em 133%
+   mesmo quando o navegador está em 100%, sem usar zoom/transform. */
+@media (min-width: 601px) {
+  .page { padding: 18px 16px 20px; }
+  .site-brand { gap: 11px; margin-bottom: 30px; min-height: 50px; }
+  .brand-mark { width: 35px; height: 35px; font-size: 19px; }
+  .site-brand strong { font-size: 18px; }
+  .site-brand span { font-size: 10px; letter-spacing: 1.15px; }
+  .heading { max-width: 690px; margin-bottom: 20px; }
+  .tag { padding: 5px 13px; font-size: 12px; letter-spacing: .8px; }
+  .heading h1 { font-size: 26px; margin: 11px 0 8px; }
+  .heading p { font-size: 13px; }
+  .form-card { width: 520px; padding: 22px 21px 18px; border-radius: 22px; }
+  .form-card h2 { font-size: 17px; margin-bottom: 5px; }
+  .form-note { font-size: 12px; margin-bottom: 12px; }
+  .field { font-size: 13px; gap: 5px; }
+  .field.full, .field-grid { margin-bottom: 13px; }
+  .field-grid { column-gap: 13px; }
+  .field input, .field select { height: 41px; font-size: 13px; padding: 0 12px; border-radius: 12px; }
+  .field.short-field { width: 70px; margin-bottom: 15px; }
+  .field.short-field select { padding: 0 8px; }
+  .employment { margin-bottom: 13px; }
+  .employment legend { font-size: 13px; margin-bottom: 7px; }
+  .employment-options { gap: 9px; }
+  .employment-options label { height: 41px; font-size: 13px; border-radius: 12px; }
+  .consent { margin: 15px 0; }
+  .consent label { font-size: 12px; gap: 9px; margin-bottom: 12px; }
+  .consent input { width: 16px; height: 16px; }
+  .hint { font-size: 11px; gap: 10px; padding: 13px 16px; margin: 14px 0 16px; }
+  .submit-button { height: 45px; font-size: 14px; }
+  .secure { font-size: 11px; margin-top: 12px; }
+  .trust { font-size: 11px; margin-top: 13px; gap: 18px; }
+  .error { font-size: 13px; padding: 10px 13px; }
+  .confirmed h2 { font-size: 22px; }
+  .confirmed p { font-size: 14px; }
+  .ticket-number { font-size: 49px; }
+  .modal { width: min(650px, 100%); padding: 26px; }
+  .modal-heading h2 { font-size: 23px; }
+  .modal-body p { font-size: 15px; }
+}
+/* Tablet / celular: sem largura fixa, toque confortável e conteúdo sem corte. */
+@media (max-width: 600px) {
+  .page { padding: 16px 12px 24px; }
+  .site-brand { margin-bottom: 22px; }
+  .heading { max-width: 100%; margin-bottom: 17px; }
+  .heading h1 { font-size: clamp(20px, 5vw, 25px); line-height: 1.35; }
+  .heading p { font-size: 12px; line-height: 1.55; }
+  .form-card { width: 100%; max-width: 520px; padding: 19px 17px 18px; }
+  .form-card h2 { font-size: 16px; }
+  .form-note { font-size: 12px; }
+  .field { font-size: 12px; gap: 5px; }
+  .field.full, .field-grid { margin-bottom: 13px; }
+  .field-grid { gap: 11px; }
+  .field input, .field select { height: 42px; font-size: 16px; padding: 0 10px; }
+  .field.short-field { width: 69px; margin-bottom: 13px; }
+  .employment { margin-bottom: 13px; }
+  .employment legend { font-size: 12px; }
+  .employment-options label { height: 42px; font-size: 13px; }
+  .consent label { font-size: 12px; gap: 9px; margin-bottom: 12px; }
+  .consent input { width: 16px; height: 16px; }
+  .hint { font-size: 11px; line-height: 1.5; }
+  .submit-button { height: 45px; font-size: 14px; }
+  .secure, .trust { font-size: 10px; }
+}
+@media (max-width: 355px) {
+  .field-grid { grid-template-columns: 1fr; }
+  .heading h1 { font-size: 19px; }
+}
