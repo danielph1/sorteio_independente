@@ -3,6 +3,7 @@ import { CheckCircle2, Gift, LockKeyhole, MessageCircle, ShieldCheck, Ticket, X 
 import { configured, configMessage, db, type PublicStatus, type RegistrationResult } from './supabase';
 import './style.css';
 import { enableMetaPixel, hasPixelConsent, setPixelConsent, trackConfirmedLead } from './pixel';
+import { getCadastroSource } from './origem';
 
 const states = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 const origins = ['Instagram', 'Facebook', 'WhatsApp', 'Indicação', 'Outros'];
@@ -115,7 +116,7 @@ export default function App() {
           privacy_consent: form.rules,
           marketing_consent: form.marketing,
           whatsapp_confirmation_consent: true,
-          source: 'sorteio_independente'
+          source: getCadastroSource()
         }
       });
       if (rpcError) { setError(rpcError.message); return; }

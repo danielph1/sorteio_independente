@@ -43,3 +43,7 @@ Este pacote não altera nenhuma tabela, policy nem função do banco. Teste de b
 ## Atualização: favicon e Meta Pixel
 
 O favicon SVG está em `public/favicon.svg`; o aviso de modelo incompleto e o botão “Entendi” não existem. A medição Meta Pixel está integrada com autorização **opcional** no formulário. Os dados do banco permanecem os mesmos.
+
+## Atualização: origem de cadastros (24/11/2026)
+
+O site grava `source` com identificador técnico fixo `sorteio_independente` e UTMs opcionais de anúncios, sem novas variáveis de ambiente ou alterações no banco. `discovery_source` permanece sendo o campo manual “Como conheceu o sorteio?”. Veja `ORIGEM_DOS_CADASTROS.md` e `CONSULTAS_ORIGEM.sql`.
