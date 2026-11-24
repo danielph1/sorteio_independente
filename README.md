@@ -33,3 +33,9 @@ Revise os Termos de Uso para incluir identificação da organizadora, datas, reg
 `npm install`
 `npm run build`
 `npm run dev`
+
+## Correção da tela branca (24/11/2026)
+
+A inicialização do Supabase agora valida a URL e chave sem lançar exceção durante a importação; erros são exibidos no formulário e a árvore React possui proteção de renderização. Substitua **todos** os arquivos no GitHub, confirme a raiz com `package.json` e faça novo deploy. Se o problema persistir, inspecione o Console do navegador (F12) e os assets na aba Network.
+
+Este pacote não altera nenhuma tabela, policy nem função do banco. Teste de build não concluído: npm inacessível neste ambiente.

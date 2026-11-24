@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Gift, LockKeyhole, MessageCircle, ShieldCheck, Ticket, X } from 'lucide-react';
-import { configured, db, type PublicStatus, type RegistrationResult } from './supabase';
+import { configured, configMessage, db, type PublicStatus, type RegistrationResult } from './supabase';
 import './style.css';
 
 const states = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
@@ -70,7 +70,7 @@ export default function App() {
   const change = <K extends keyof FormValues>(field: K, value: FormValues[K]) => setForm(old => ({...old, [field]: value}));
 
   useEffect(() => {
-    if (!configured) { setLoading(false); return; }
+    if (!db) { setLoading(false); return; }
     let live = true;
     db.rpc('public_status').then(({data, error:err}) => {
       if (!live) return;
@@ -85,7 +85,7 @@ export default function App() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError('');
     if (form.trap) return;
-    if (!configured || !raffle || !isOpen) { setError('Inscrições indisponíveis no momento.'); return; }
+    if (!db || !raffle || !isOpen) { setError('Inscrições indisponíveis no momento.'); return; }
     if (!validCPF(form.cpf)) { setError('Confira o CPF informado.'); return; }
     const digits = numbersOnly(form.phone);
     if (digits.length !== 11 || digits[2] !== '9') { setError('Informe um WhatsApp celular com DDD.'); return; }
@@ -126,7 +126,7 @@ export default function App() {
     } catch { setError('Não foi possível concluir a inscrição. Confira a conexão e tente novamente.'); }
     finally { setSaving(false); }
   }
-  const readyError = !configured ? 'Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY na Vercel.' : !loading && raffle && !isOpen ? 'As inscrições não estão abertas neste momento.' : '';
+  const readyError = !configured ? (configMessage || 'Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY na Vercel.') : !loading && raffle && !isOpen ? 'As inscrições não estão abertas neste momento.' : '';
   return <>
     <main className="page">
       <header className="site-brand"><div className="brand-mark">♥</div><div><strong>Sorteio Cesta Bebê</strong><span>EXCLUSIVO PARA GESTANTES</span></div></header>
