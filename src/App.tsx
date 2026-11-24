@@ -1,26 +1,151 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Baby, CalendarHeart, CheckCircle2, ChevronRight, Clock3, Gift, Heart, MapPin, ShieldCheck, Sparkles, TicketCheck, Trophy } from 'lucide-react';
+import { CheckCircle2, Gift, LockKeyhole, MessageCircle, ShieldCheck, Ticket, X } from 'lucide-react';
 import { configured, db, type Raffle } from './supabase';
 import './style.css';
 
 const raffleId = (import.meta.env.VITE_RAFFLE_ID || '').trim();
-const ufs = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
-const dateBR=(s:string)=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'long',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(s));
-function Logo(){return <a className="logo" href="/"><span className="logo-icon"><Heart size={21} fill="currentColor"/></span><span>Meu <b>Doce Presente</b><small>SORTEIO ESPECIAL</small></span></a>}
-function Privacy(){return <><header className="header"><div className="container nav"><Logo/><a className="back" href="/">Voltar ao sorteio</a></div></header><main className="container legal"><span className="eyebrow">INFORMAÇÕES IMPORTANTES</span><h1>Privacidade e participação</h1><p>Este texto é um modelo e precisa ser adaptado pelo organizador antes da abertura das inscrições.</p><h2>Dados e finalidade</h2><p>São solicitados nome completo, WhatsApp, cidade, estado, declaração de gestação e consentimentos. A data prevista do parto é opcional. Esses dados serão utilizados para inscrição, identificação de duplicidade, sorteio e contato com a ganhadora, e não para publicidade sem consentimento separado.</p><h2>Regras</h2><p>É permitida uma inscrição por WhatsApp em cada campanha. Apenas inscrições registradas dentro do prazo participam do sorteio. Consulte o regulamento oficial da campanha, disponibilizado pela organização, para todas as condições de elegibilidade, resultado, premiação e contato.</p><h2>Responsável e direitos</h2><p>Antes do lançamento, o organizador deverá informar sua identificação e um canal de privacidade, além de definir prazo de armazenamento e procedimentos para acesso, retificação e exclusão.</p><h2>Regularização</h2><p>Sorteios e promoções no Brasil podem depender de autorização e requisitos específicos. Verifique o enquadramento jurídico antes de divulgar a campanha.</p></main><Footer/></>}
-function Footer(){return <footer><div className="container footer-row"><Logo/><span>Feito com carinho para um momento especial.</span><a href="/privacidade">Privacidade e regras</a></div></footer>}
-export default function App(){
- const [raffle,setRaffle]=useState<Raffle|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[saving,setSaving]=useState(false),[success,setSuccess]=useState(false);
- const [form,setForm]=useState({name:'',phone:'',city:'',state:'',due:'',pregnant:false,rules:false,privacy:false,trap:''});
- useEffect(()=>{if(!configured||!raffleId){setLoading(false);return;}let alive=true;(async()=>{const {data,error}=await db.from('raffles').select('*').eq('id',raffleId).single();if(alive){if(error)setError('Não foi possível carregar a campanha. Confira o identificador do sorteio.');else setRaffle(data as Raffle);setLoading(false);}})();return()=>{alive=false}},[]);
- const active=raffle?.status==='active' && Date.now()>=Date.parse(raffle.starts_at)&&Date.now()<Date.parse(raffle.ends_at);
- const update=(key:keyof typeof form,val:string|boolean)=>setForm(x=>({...x,[key]:val}));
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError('');if(!active||!raffle){setError('As inscrições desta campanha não estão abertas.');return;}if(form.trap)return;const digits=form.phone.replace(/\D/g,'');const phone=digits.startsWith('55')?digits:`55${digits}`;if(!/^55[1-9][0-9]{9,10}$/.test(phone)){setError('Informe um WhatsApp válido com DDD.');return;}if(!form.pregnant||!form.rules||!form.privacy){setError('Confirme a elegibilidade e aceite as regras e a política de privacidade.');return;}setSaving(true);const {error:rpcError}=await db.rpc('register_participant',{p_raffle_id:raffle.id,p_full_name:form.name.trim(),p_phone:phone,p_city:form.city.trim(),p_state:form.state,p_expected_due_date:form.due||null,p_pregnancy_declared:form.pregnant,p_rules_accepted:form.rules,p_privacy_accepted:form.privacy});setSaving(false);if(rpcError){setError(rpcError.message.includes('unique')||rpcError.code==='23505'?'Este WhatsApp já está inscrito nesta campanha.':rpcError.message);return;}setSuccess(true);setForm({name:'',phone:'',city:'',state:'',due:'',pregnant:false,rules:false,privacy:false,trap:''});}
- if(location.pathname.startsWith('/privacidade'))return <Privacy/>;
- return <><header className="header"><div className="container nav"><Logo/><nav><a href="#premio">O presente</a><a href="#passos">Como funciona</a><a className="nav-cta" href="#participar">Participar <ChevronRight size={17}/></a></nav></div></header><main>
- <section className="hero"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><Sparkles size={16}/> UMA SURPRESA PARA FUTURAS MAMÃES</div><h1>Tem um presente <em>esperando por você!</em></h1><p>Uma celebração cheia de carinho para quem está vivendo a espera mais bonita. Inscreva-se e participe de uma surpresa especial.</p><a className="big-button" href="#participar">Quero participar <ChevronRight size={21}/></a><div className="assurance"><span><CheckCircle2 size={16}/> Inscrição gratuita</span><span><Heart size={16}/> Exclusivo para gestantes</span></div></div><div className="hero-visual" aria-label="Ilustração de uma cesta de presentes para bebê"><div className="circle one"/><div className="circle two"/><span className="floating-star a">✦</span><span className="floating-star b">✧</span><div className="gift-emoji" aria-hidden="true">🎁</div><div className="visual-sticker"><Heart size={18} fill="currentColor"/> Uma surpresa com amor</div></div></div></section>
- <section id="premio" className="container prize-section"><div className="prize-card"><div className="prize-symbol"><Gift size={42}/></div><div><span className="eyebrow">UM MIMO TODO ESPECIAL</span><h2>{raffle?.prize||'Um presente pensado para você e seu bebê'}</h2><p>{raffle?.description||'Participe e concorra a um presente cheio de carinho para celebrar essa nova fase.'}</p></div><a href="#participar" className="outline-button">Garantir inscrição <ChevronRight size={18}/></a></div></section>
- <section id="passos" className="container steps"><div className="section-heading"><span className="eyebrow">FÁCIL E GRATUITO</span><h2>Como participar?</h2><p>Três passos simples para entrar no sorteio.</p></div><div className="step-grid"><article><div className="number">01</div><div className="step-icon"><TicketCheck size={29}/></div><h3>Preencha seus dados</h3><p>Conte quem você é e informe seu WhatsApp com DDD.</p></article><article><div className="number">02</div><div className="step-icon"><Baby size={29}/></div><h3>Confirme sua inscrição</h3><p>Leia as regras da campanha e confirme a participação.</p></article><article><div className="number">03</div><div className="step-icon"><Trophy size={29}/></div><h3>Agora é torcer!</h3><p>Aguarde a data do sorteio. A organização entrará em contato com a ganhadora.</p></article></div></section>
- <section id="participar" className="register"><div className="container register-grid"><aside className="register-copy"><span className="eyebrow">SUA CHANCE CHEGOU</span><h2>Faça parte dessa <em>doce surpresa.</em></h2><p>É rápido, gratuito e feito especialmente para futuras mamães.</p><div className="campaign-details"><div><Gift size={21}/><span><small>Campanha</small><strong>{raffle?.title||'Sorteio especial para gestantes'}</strong></span></div><div><CalendarHeart size={21}/><span><small>Encerramento</small><strong>{raffle?dateBR(raffle.ends_at):'A definir'}</strong></span></div><div><Clock3 size={21}/><span><small>Status</small><strong>{loading?'Carregando...':active?'Inscrições abertas':'Inscrições indisponíveis'}</strong></span></div></div><div className="privacy-box"><ShieldCheck size={22}/><p>Seus dados são usados apenas para a finalidade informada e protegidos pelas regras de acesso do sistema.</p></div></aside><div className="form-box">{success?<div className="success"><CheckCircle2 size={65}/><h2>Inscrição confirmada!</h2><p>Seu cadastro foi registrado com sucesso. Boa sorte! Acompanhe as informações da organização para saber o resultado.</p><button onClick={()=>setSuccess(false)} className="big-button">Voltar ao formulário</button></div>:<><div className="form-title"><div className="eyebrow"><Heart size={14}/> VAMOS PARTICIPAR?</div><h2>Quero me inscrever!</h2><p>Preencha os campos para concorrer.</p></div>{!configured||!raffleId?<div className="alert">O administrador precisa definir `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_RAFFLE_ID` na Vercel.</div>:loading?<p>Carregando campanha...</p>:!raffle?<div className="alert">Campanha não encontrada.</div>:!active?<div className="alert">As inscrições estão fechadas no momento.</div>:<form onSubmit={submit}><label>Nome completo <b>*</b><input required minLength={3} maxLength={120} autoComplete="name" value={form.name} onChange={e=>update('name',e.target.value)} placeholder="Seu nome completo"/></label><label>WhatsApp com DDD <b>*</b><input required type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="(21) 99999-9999"/></label><div className="field-row"><label>Cidade <b>*</b><span className="input-icon"><MapPin size={16}/><input required minLength={2} maxLength={100} value={form.city} onChange={e=>update('city',e.target.value)} placeholder="Sua cidade"/></span></label><label>Estado <b>*</b><select required value={form.state} onChange={e=>update('state',e.target.value)}><option value="">Selecione</option>{ufs.map(uf=><option key={uf} value={uf}>{uf}</option>)}</select></label></div><label>Data prevista do parto <span className="optional">(opcional)</span><input type="date" value={form.due} onChange={e=>update('due',e.target.value)}/></label><input className="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.trap} onChange={e=>update('trap',e.target.value)}/><div className="checks"><label><input type="checkbox" checked={form.pregnant} onChange={e=>update('pregnant',e.target.checked)} required/> Declaro que sou gestante e cumpro os critérios de participação.</label><label><input type="checkbox" checked={form.rules} onChange={e=>update('rules',e.target.checked)} required/> Li e aceito as <a href="/privacidade" target="_blank" rel="noreferrer">regras da campanha</a>.</label><label><input type="checkbox" checked={form.privacy} onChange={e=>update('privacy',e.target.checked)} required/> Concordo com o tratamento dos dados conforme a <a href="/privacidade" target="_blank" rel="noreferrer">política de privacidade</a>.</label></div>{error&&<div className="alert" role="alert">{error}</div>}<button type="submit" className="big-button submit" disabled={saving}>{saving?'Enviando inscrição...':'Confirmar minha inscrição'} <ChevronRight size={19}/></button><p className="disclaimer"><ShieldCheck size={16}/> Uma inscrição por WhatsApp nesta campanha.</p></form>}{error&&(!raffle||!active)&&<div className="alert" role="alert">{error}</div>}</>}</div></div></section>
- </main><Footer/></>;
+const states = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+const origins = ['Instagram', 'Facebook', 'WhatsApp', 'Indicação', 'Outros'];
+
+interface FormValues {
+  name: string; cpf: string; phone: string; weeks: string; city: string;
+  state: string; email: string; dueDate: string; origin: string;
+  employed: ''|'yes'|'no'; rules: boolean; marketing: boolean; trap: string;
+}
+const initial: FormValues = {
+  name: '', cpf: '', phone: '', weeks: '', city: '', state: '', email: '',
+  dueDate: '', origin: '', employed: '', rules: false, marketing: false, trap: ''
+};
+const numbersOnly = (value: string) => value.replace(/\D/g, '');
+const formatCPF = (raw: string) => numbersOnly(raw).slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2');
+const formatPhone = (raw: string) => {
+  const n = numbersOnly(raw).slice(0, 11);
+  return n.length < 3 ? n : `(${n.slice(0,2)}) ${n.slice(2,7)}${n.length>7?'-'+n.slice(7):''}`;
+};
+function validCPF(input: string) {
+  const cpf = numbersOnly(input);
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  for (let length = 9; length <= 10; length++) {
+    const sum = [...cpf.slice(0, length)].reduce((total, digit, i) => total + Number(digit) * (length + 1 - i), 0);
+    const digit = (sum * 10) % 11 % 10;
+    if (digit !== Number(cpf[length])) return false;
+  }
+  return true;
+}
+function BrazilianDate({value, onChange, ...props}: {value: string; onChange: (v:string) => void; required?: boolean}) {
+  // Input nativo permite teclado/seleção de data em celular, mantendo data no formato ISO para o banco.
+  return <input type="date" value={value} onChange={event => onChange(event.target.value)} {...props} />;
+}
+function Terms({onClose}: {onClose: () => void}) {
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [onClose]);
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <section className="modal" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+      <header className="modal-heading"><h2 id="terms-title">Termos de Uso e regulamento</h2><button className="close" type="button" aria-label="Fechar termos" onClick={onClose}><X size={20}/></button></header>
+      <div className="modal-body">
+        <p><strong>1. Participação.</strong> O cadastro é gratuito e reservado a gestantes. Para participar, forneça informações verdadeiras e complete os campos obrigatórios.</p>
+        <p><strong>2. Cadastro único.</strong> Cada CPF poderá possuir uma única inscrição nesta campanha. Caso já tenha se inscrito, o sistema mostrará o mesmo número de participação, sem criar um novo cadastro.</p>
+        <p><strong>3. Dados pessoais.</strong> Nome, CPF, contato e informações sobre a gestação serão utilizados para validar a inscrição, administrar o sorteio e contatar a contemplada. O consentimento para receber novidades no WhatsApp é separado do aceite deste termo.</p>
+        <p><strong>4. Número.</strong> Após o cadastro válido, será atribuído um número entre 00000 e 99999. O método efetivo de apuração, data do resultado, organizador e entrega do prêmio devem constar no regulamento definitivo.</p>
+        <p><strong>5. Direitos.</strong> A organizadora deve informar um canal de contato e o prazo de retenção para solicitações de acesso, correção e exclusão, conforme a legislação aplicável.</p>
+        <p className="terms-warning">Antes de abrir inscrições reais, o responsável pela campanha deve completar este modelo com sua identificação, data, regras de apuração e contatos, além de verificar eventuais autorizações legais.</p>
+      </div>
+      <button type="button" className="close-terms" onClick={onClose}>Entendi</button>
+    </section>
+  </div>;
+}
+
+export default function App() {
+  const [form, setForm] = useState<FormValues>(initial);
+  const [raffle, setRaffle] = useState<Raffle|null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [ticketNumber, setTicketNumber] = useState<number|null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const change = <K extends keyof FormValues>(field: K, value: FormValues[K]) => setForm(old => ({...old, [field]: value}));
+
+  useEffect(() => {
+    if (!configured || !raffleId) { setLoading(false); return; }
+    let live = true;
+    db.from('raffles').select('*').eq('id', raffleId).single().then(({data, error:err}) => {
+      if (live) { if (err) setError('Não foi possível localizar este sorteio. Confira o ID configurado na Vercel.'); else setRaffle(data as Raffle); setLoading(false); }
+    });
+    return () => { live = false; };
+  }, []);
+  const isOpen = raffle?.status === 'active' && Date.now() >= new Date(raffle.starts_at).getTime() && Date.now() < new Date(raffle.ends_at).getTime();
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError('');
+    if (form.trap) return;
+    if (!configured || !raffleId || !raffle || !isOpen) { setError('Inscrições indisponíveis no momento.'); return; }
+    if (!validCPF(form.cpf)) { setError('Confira o CPF informado.'); return; }
+    const digits = numbersOnly(form.phone);
+    if (digits.length !== 11 || digits[2] !== '9') { setError('Informe um WhatsApp celular com DDD.'); return; }
+    const weeks = Number(form.weeks);
+    if (!Number.isInteger(weeks) || weeks < 1 || weeks > 42) { setError('Informe as semanas de gestação (1 a 42).'); return; }
+    if (!form.name.trim() || !form.city.trim() || !form.state || !form.email.trim() || !form.dueDate || !form.origin || !form.employed || !form.rules) {
+      setError('Preencha todos os campos obrigatórios e aceite o regulamento e os Termos de Uso.'); return;
+    }
+    setSaving(true);
+    try {
+      const {data, error: rpcError} = await db.rpc('register_cesta_participant', {
+        p_raffle_id: raffle.id,
+        p_full_name: form.name.trim(),
+        p_cpf: numbersOnly(form.cpf),
+        p_phone: `55${digits}`,
+        p_pregnancy_weeks: weeks,
+        p_city: form.city.trim(),
+        p_state: form.state,
+        p_email: form.email.trim(),
+        p_due_date: form.dueDate,
+        p_source: form.origin,
+        p_employed: form.employed === 'yes',
+        p_terms_accepted: form.rules,
+        p_marketing_consent: form.marketing
+      });
+      if (rpcError) {
+        if (rpcError.code === 'PGRST202' || rpcError.message.includes('register_cesta_participant')) setError('O banco ainda precisa receber o SQL do arquivo supabase/atualizacao_formulario.sql.');
+        else if (rpcError.code === '23505') setError('Este WhatsApp já está cadastrado com outro CPF nesta campanha.');
+        else setError(rpcError.message);
+        return;
+      }
+      const number = Number(data);
+      if (!Number.isInteger(number) || number < 0 || number > 99999) { setError('O cadastro foi enviado, mas a confirmação do número não pôde ser exibida. Consulte a organização.'); return; }
+      setTicketNumber(number);
+    } catch { setError('Não foi possível concluir a inscrição. Confira a conexão e tente novamente.'); }
+    finally { setSaving(false); }
+  }
+  const readyError = !configured || !raffleId ? 'Configure VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY e VITE_RAFFLE_ID na Vercel.' : !loading && raffle && !isOpen ? 'As inscrições não estão abertas neste momento.' : '';
+  return <>
+    <main className="page">
+      <header className="site-brand"><div className="brand-mark">♥</div><div><strong>Sorteio Cesta Bebê</strong><span>EXCLUSIVO PARA GESTANTES</span></div></header>
+      <div className="heading"><div className="tag">♥ SÓ PARA GESTANTES</div><h1>Preencha o formulário para garantir o<br className="desktop-break"/> seu número do sorteio</h1><p>Cesta completa para o bebê · participação gratuita · número sai na hora</p></div>
+      <section className="form-card" aria-label="Inscrição no sorteio">
+        {ticketNumber !== null ? <div className="confirmed"><CheckCircle2 size={35} color="#20a56c"/><h2>Inscrição confirmada!</h2><p>Este é o seu número para o sorteio:</p><div className="ticket-number"><Ticket size={20}/>{String(ticketNumber).padStart(5,'0')}</div><p>Guarde este número. Se você informar novamente o mesmo CPF nesta campanha, receberá o mesmo número.</p><button type="button" className="submit-button" onClick={() => { setTicketNumber(null); setForm(initial); }}>Voltar ao formulário</button></div> : <>
+          <h2>Garanta o seu número</h2><p className="form-note">100% gratuito, só para gestantes. O número sai na hora.<br/><span>Todos os campos são obrigatórios, exceto as novidades por WhatsApp.</span></p>
+          <form onSubmit={submit}>
+            <label className="field full">Nome completo<input required minLength={3} maxLength={120} autoComplete="name" placeholder="Como no seu documento" value={form.name} onChange={e => change('name',e.target.value)} /></label>
+            <div className="field-grid"><label className="field">CPF<input required inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" value={form.cpf} onChange={e => change('cpf',formatCPF(e.target.value))} maxLength={14}/></label><label className="field">WhatsApp com DDD<input required inputMode="tel" type="tel" autoComplete="tel" placeholder="(00) 00000-0000" value={form.phone} onChange={e => change('phone',formatPhone(e.target.value))} /></label></div>
+            <div className="field-grid"><label className="field">Semanas de gestação<input required inputMode="numeric" type="number" min={1} max={42} placeholder="Ex.: 24" value={form.weeks} onChange={e => change('weeks',e.target.value)} /></label><label className="field">Cidade<input required minLength={2} maxLength={100} placeholder="Sua cidade" value={form.city} onChange={e => change('city',e.target.value)} /></label></div>
+            <label className="field short-field">Estado<select required value={form.state} onChange={e => change('state',e.target.value)}><option value="">UF</option>{states.map(state => <option key={state} value={state}>{state}</option>)}</select></label>
+            <label className="field full">E-mail<input required type="email" maxLength={254} autoComplete="email" placeholder="seuemail@exemplo.com" value={form.email} onChange={e => change('email',e.target.value)} /></label>
+            <div className="field-grid"><label className="field">Data prevista do parto<BrazilianDate required value={form.dueDate} onChange={value => change('dueDate',value)}/></label><label className="field">Como conheceu o sorteio?<select required value={form.origin} onChange={e => change('origin',e.target.value)}><option value="">Selecione</option>{origins.map(source => <option key={source} value={source}>{source}</option>)}</select></label></div>
+            <fieldset className="employment"><legend>Você trabalha de carteira assinada?</legend><div className="employment-options"><label className={form.employed==='yes'?'picked':''}><input type="radio" name="employed" required checked={form.employed==='yes'} onChange={() => change('employed','yes')}/>Sim</label><label className={form.employed==='no'?'picked':''}><input type="radio" name="employed" checked={form.employed==='no'} onChange={() => change('employed','no')}/>Não</label></div></fieldset>
+            <div className="consent"><label><input type="checkbox" required checked={form.rules} onChange={e => change('rules',e.target.checked)}/><span>Aceito o regulamento e autorizo o uso dos meus dados nesta promoção, conforme os <button className="text-link" type="button" onClick={() => setTermsOpen(true)}>Termos de Uso</button>. <strong>(obrigatório)</strong></span></label><label><input type="checkbox" checked={form.marketing} onChange={e => change('marketing',e.target.checked)}/><span>Autorizo receber novidades e os próximos sorteios no WhatsApp. <strong>(opcional)</strong></span></label></div>
+            <div className="hint"><MessageCircle size={17}/><span>Ao enviar, autorizo receber pelo WhatsApp informado a confirmação desta inscrição e o número do meu bilhete e pela página <b>Mamãe, seu direito é prioridade.</b></span></div>
+            <input className="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.trap} onChange={e => change('trap',e.target.value)} />
+            {(error || readyError) && <div className="error" role="alert">{error || readyError}</div>}
+            <button className="submit-button" type="submit" disabled={saving || loading || !isOpen || !configured}><Gift size={16}/>{saving ? 'Enviando inscrição...' : 'Enviar e receber meu número'}</button>
+            <p className="secure"><LockKeyhole size={12}/> Dados protegidos. Sem cobrança, nunca.</p>
+          </form>
+        </>}
+      </section>
+      <div className="trust"><span><CheckCircle2 size={12}/>100% gratuito</span><span><ShieldCheck size={12}/>Resultado pela Loteria Federal</span><span><Ticket size={12}/>Número de 00000 a 99999</span></div>
+    </main>
+    {termsOpen && <Terms onClose={() => setTermsOpen(false)}/>}
+  </>;
 }

@@ -1,41 +1,68 @@
-# Meu Doce Presente — segundo site independente
+# sorteio_independente — SOMENTE FORMULÁRIO
 
-Frontend React + Vite independente do projeto anterior. Publicação e domínio próprios; reutiliza o **mesmo Supabase** e as tabelas já existentes (`raffles`, `participants`, `winners`). Não há novo painel `/admin`: a administração é feita no painel do primeiro projeto. Este segundo frontend recebe inscrições apenas para uma campanha, identificada por `VITE_RAFFLE_ID`.
+Versão reformulada conforme a imagem 2 enviada. Uma única página de inscrição no sorteio Cesta Bebê. Não há landing page, apresentação, painel próprio, banners, prêmios adicionais nem menus. Apenas formulário, confirmação do número e os **Termos de Uso** em janela modal.
 
-## Instruções
+## 1. Supabase (MESMO banco do primeiro site)
 
-1. No **painel administrativo do primeiro site**, crie uma nova campanha para a cesta e configure título, prêmio, regras, data inicial e final e status **Ativo**. Não reutilize o ID da campanha anterior.
-2. No Supabase, vá até **Table Editor > raffles** e copie o `id` da campanha criada (UUID). Você também pode executar a consulta disponível em `supabase/consultar-campanhas.sql`.
-3. Faça o upload **desta pasta para um repositório GitHub novo** (não substitua arquivos do projeto anterior).
-4. Crie um **novo projeto na Vercel**, importando esse novo repositório. Framework **Vite**, **Root Directory `./`**. O arquivo `vercel.json` já determina `installCommand: npm install`, `buildCommand: npm run build` e `outputDirectory: dist`. Não troque o comando de instalação pelo comando de build.
-5. No novo projeto Vercel configure exatamente:
-   - `VITE_SUPABASE_URL`: a mesma URL do Supabase do primeiro site;
-   - `VITE_SUPABASE_ANON_KEY`: a mesma chave pública `anon`/publishable;
-   - `VITE_RAFFLE_ID`: UUID da **nova campanha**.
-6. Faça **Redeploy**. Teste o cadastro e confirme em `participants` que a inscrição recebeu o `raffle_id` da nova campanha.
+1. Mantenha o projeto Supabase já usado pelo site anterior.
+2. Em **SQL Editor**, execute o arquivo **`supabase/atualizacao_formulario.sql`**. Ele adiciona campos ao cadastro sem eliminar tabelas, políticas, participantes nem a função do site anterior. Não execute de novo o `schema.sql` completo do primeiro sistema.
+3. Crie uma **nova campanha** na tabela `public.raffles`, com `status = 'active'`, `starts_at` e `ends_at` abrangendo a data atual, e copie seu `id`. Ela precisa ter um ID diferente da campanha do primeiro site.
+4. As inscrições deste formulário são gravadas na tabela `public.participants` do mesmo banco, com `raffle_id` da nova campanha. O banco bloqueia CPF e número repetidos **dentro de cada campanha**. O mesmo CPF cadastrado novamente recebe o mesmo número (00000–99999).
 
-Para execução local: Node 20+, `npm install`, copie `.env.example` como `.env`, preencha as variáveis e execute `npm run dev`.
+**Atenção:** como a tabela usa uma restrição pré-existente de WhatsApp por campanha, o mesmo WhatsApp com CPF diferente é rejeitado. O nome, CPF, telefone, e-mail e dados gestacionais ficam privados pela política RLS do esquema original. A chave `service_role` nunca vai ao frontend.
 
-## Banco de dados
+## 2. Vercel / GitHub
 
-**Não execute novamente** o `schema.sql` do projeto anterior. Este pacote **não cria nem altera tabelas ou políticas**. Depende do esquema e da função RPC `register_participant` já instalados no primeiro projeto. Cada participante tem `raffle_id`; o banco garante unicidade de `(raffle_id, phone)`, permitindo campanhas separadas. Ganhadoras continuam sendo sorteadas no painel original, que vê todas as campanhas.
+Os arquivos `package.json`, `index.html`, `src`, `vite.config.ts` e `vercel.json` estão **diretamente na raiz do ZIP**. Para substituir o repositório `danielph1/sorteio_independente`, envie o **conteúdo** do ZIP para a raiz desse repositório (não envolva em uma pasta adicional).
 
-O site público usa somente a chave pública do Supabase. **Nunca configure uma chave `service_role`/secret no frontend.** As políticas RLS e a função de cadastro devem permanecer ativas.
+Vercel:
 
-## Notas antes de publicar
+- Framework Preset: **Vite**
+- Root Directory: `./`
+- Install Command: `npm install`
+- Build Command: `npm run build`
+- Output Directory: `dist`
 
-- O conteúdo da página de privacidade é um **modelo**: informe o responsável, canal de contato e regulamento final antes de coletar dados reais.
-- A participação de gestantes envolve informação potencialmente sensível. Minimize a coleta e valide a base legal com orientação especializada.
-- Sorteios promocionais no Brasil podem precisar de autorização. Verifique antes do lançamento.
-- Não foi possível inspecionar fielmente o layout do site Manus informado: a página pública só forneceu título/elemento externo, sem o conteúdo renderizado. Esta é uma implementação original com o tema solicitado.
-- A variável `VITE_RAFFLE_ID` é um seletor de campanha **público, não uma barreira de autorização**. O isolamento entre sites no painel depende de permissões específicas de administração, se houver administradores distintos. No esquema original, todos os administradores autorizados veem todos os sorteios.
+Environment Variables:
 
-## Correção do erro ENOENT no deploy (24/11/2026)
+```
+VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
+VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA
+VITE_RAFFLE_ID=UUID_DA_NOVA_CAMPANHA
+```
 
-O log mostrou que a Vercel executava **`npm run build` como comando de instalação** e não encontrava `/vercel/path0/package.json`. Foi atualizado `vercel.json` para declarar os comandos certos. Este ZIP foi reempacotado **sem pasta extra no topo**: `package.json`, `index.html`, `vite.config.ts` e `vercel.json` estão diretamente na raiz.
+Após salvar as variáveis e enviar os arquivos para GitHub, faça um novo deploy. A conexão usa a **mesma URL/chave pública** do primeiro site, mas um `VITE_RAFFLE_ID` novo. Não colocar senhas ou `service_role` no frontend.
 
-Para atualizar o repositório **`sorteio_independente`**, extraia o ZIP na raiz do repositório e faça commit/push dos arquivos (não comite o ZIP como se fosse o projeto). Na Vercel, configure Root Directory como `./`. Se houver uma pasta duplicada `sorteio_independente/` que não contém o app, não selecione essa pasta como Root Directory.
+## 3. Campos e comportamento
 
-Em **Settings > Build and Deployment** na Vercel, confirme se não ficou um override manual invertido. A configuração deste repositório explicita os comandos, mas **Root Directory** é configurado no painel da Vercel, não no `vercel.json`.
+- Nome completo
+- CPF (validação dos dígitos verificadores)
+- WhatsApp com DDD
+- Semanas de gestação
+- Cidade, estado
+- E-mail
+- Data prevista do parto
+- Como conheceu o sorteio
+- Trabalho com carteira assinada: sim/não
+- Aceite do regulamento e Termos de Uso (obrigatório)
+- Autorização para novidades via WhatsApp (separada e opcional por respeito à LGPD)
+- Após inscrição válida, número com cinco dígitos; se o CPF já estava inscrito, retorna **o mesmo número**.
 
-Verificações feitas neste pacote: estrutura do ZIP na raiz e arquivos JSON válidos. **Não foi possível executar `npm install` / `npm run build` neste ambiente devido à falha de resolução de DNS de `registry.npmjs.org`**; sucesso do deploy precisa ser confirmado na Vercel.
+A janela dos Termos de Uso é a única adição à interface de referência.
+
+## 4. Antes de divulgar o formulário
+
+- Preencha e revise o modelo de Termos de Uso no arquivo `src/App.tsx` (responsável, canal, período, data, entrega do prêmio, elegibilidade e base legal). A página não constitui regulamento completo.
+- **A referência menciona resultado pela Loteria Federal**, mas a função de sorteio do primeiro sistema (`draw_winner`) é aleatória e **não** usa a Loteria Federal. Não publique essa alegação como fato até configurar e documentar um método de apuração compatível, ou corrigir essa linha da interface.
+- O frontend apenas confirma o número na tela; **não envia WhatsApp automaticamente**. Para o envio real, é necessária uma integração WhatsApp autorizada no backend. O texto de consentimento foi mantido conforme a referência.
+- Dados de gestação são sensíveis. Defina retenção, responsável e controles de acesso adequados e verifique autorização aplicável a promoção comercial no Brasil.
+
+## Execução local
+
+```
+npm install
+cp .env.example .env
+# Preencha o .env com chaves públicas e ID da campanha
+npm run dev
+npm run build
+```
