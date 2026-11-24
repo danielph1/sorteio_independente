@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Gift, LockKeyhole, MessageCircle, ShieldCheck, Ticket, X } from 'lucide-react';
 import { configured, configMessage, db, type PublicStatus, type RegistrationResult } from './supabase';
 import './style.css';
+import { enableMetaPixel, hasPixelConsent, setPixelConsent, trackConfirmedLead } from './pixel';
 
 const states = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 const origins = ['Instagram', 'Facebook', 'WhatsApp', 'Indicação', 'Outros'];
@@ -50,9 +51,9 @@ function Terms({onClose}: {onClose: () => void}) {
         <p><strong>3. Dados pessoais.</strong> Nome, CPF, contato e informações sobre a gestação serão utilizados para validar a inscrição, administrar o sorteio e contatar a contemplada. O consentimento para receber novidades no WhatsApp é separado do aceite deste termo.</p>
         <p><strong>4. Número.</strong> Após o cadastro válido, será atribuído um número entre 00000 e 99999. O método efetivo de apuração, data do resultado, organizador e entrega do prêmio devem constar no regulamento definitivo.</p>
         <p><strong>5. Direitos.</strong> A organizadora deve informar um canal de contato e o prazo de retenção para solicitações de acesso, correção e exclusão, conforme a legislação aplicável.</p>
-        <p className="terms-warning">Antes de abrir inscrições reais, o responsável pela campanha deve completar este modelo com sua identificação, data, regras de apuração e contatos, além de verificar eventuais autorizações legais.</p>
+        <p><strong>6. Pixel de publicidade.</strong> Com a sua autorização opcional, o site utiliza o Meta Pixel para medir visualizações e novas inscrições. Essa escolha pode ser alterada a qualquer momento no formulário. Não enviamos nome, CPF, telefone ou dados da gestação ao Pixel.</p>
       </div>
-      <button type="button" className="close-terms" onClick={onClose}>Entendi</button>
+      
     </section>
   </div>;
 }
@@ -67,7 +68,10 @@ export default function App() {
   const [protocol, setProtocol] = useState('');
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [pixelAllowed, setPixelAllowed] = useState(hasPixelConsent);
   const change = <K extends keyof FormValues>(field: K, value: FormValues[K]) => setForm(old => ({...old, [field]: value}));
+
+  useEffect(() => { enableMetaPixel(); }, []);
 
   useEffect(() => {
     if (!db) { setLoading(false); return; }
@@ -123,6 +127,7 @@ export default function App() {
       setAlreadyRegistered(result.existing === true);
       setProtocol(result.protocol || '');
       setTicketNumber(number);
+      if (result.existing !== true) trackConfirmedLead();
     } catch { setError('Não foi possível concluir a inscrição. Confira a conexão e tente novamente.'); }
     finally { setSaving(false); }
   }
@@ -142,7 +147,7 @@ export default function App() {
             <label className="field full">E-mail<input required type="email" maxLength={254} autoComplete="email" placeholder="seuemail@exemplo.com" value={form.email} onChange={e => change('email',e.target.value)} /></label>
             <div className="field-grid"><label className="field">Data prevista do parto<BrazilianDate required value={form.dueDate} onChange={value => change('dueDate',value)}/></label><label className="field">Como conheceu o sorteio?<select required value={form.origin} onChange={e => change('origin',e.target.value)}><option value="">Selecione</option>{origins.map(source => <option key={source} value={source}>{source}</option>)}</select></label></div>
             <fieldset className="employment"><legend>Você trabalha de carteira assinada?</legend><div className="employment-options"><label className={form.employed==='yes'?'picked':''}><input type="radio" name="employed" required checked={form.employed==='yes'} onChange={() => change('employed','yes')}/>Sim</label><label className={form.employed==='no'?'picked':''}><input type="radio" name="employed" checked={form.employed==='no'} onChange={() => change('employed','no')}/>Não</label></div></fieldset>
-            <div className="consent"><label><input type="checkbox" required checked={form.rules} onChange={e => change('rules',e.target.checked)}/><span>Aceito o regulamento e autorizo o uso dos meus dados nesta promoção, conforme os <button className="text-link" type="button" onClick={() => setTermsOpen(true)}>Termos de Uso</button>. <strong>(obrigatório)</strong></span></label><label><input type="checkbox" checked={form.marketing} onChange={e => change('marketing',e.target.checked)}/><span>Autorizo receber novidades e os próximos sorteios no WhatsApp. <strong>(opcional)</strong></span></label></div>
+            <div className="consent"><label><input type="checkbox" required checked={form.rules} onChange={e => change('rules',e.target.checked)}/><span>Aceito o regulamento e autorizo o uso dos meus dados nesta promoção, conforme os <button className="text-link" type="button" onClick={() => setTermsOpen(true)}>Termos de Uso</button>. <strong>(obrigatório)</strong></span></label><label><input type="checkbox" checked={form.marketing} onChange={e => change('marketing',e.target.checked)}/><span>Autorizo receber novidades e os próximos sorteios no WhatsApp. <strong>(opcional)</strong></span></label><label><input type="checkbox" checked={pixelAllowed} onChange={e => { setPixelAllowed(e.target.checked); setPixelConsent(e.target.checked); }}/><span>Autorizo a medição de visitas e inscrições com o Meta Pixel para publicidade. <strong>(opcional)</strong></span></label></div>
             <div className="hint"><MessageCircle size={17}/><span>Ao enviar, autorizo receber pelo WhatsApp informado informações sobre esta inscrição e pela página <b>Mamãe, seu direito é prioridade.</b></span></div>
             <input className="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.trap} onChange={e => change('trap',e.target.value)} />
             {(error || readyError) && <div className="error" role="alert">{error || readyError}</div>}
