@@ -1,68 +1,35 @@
-# sorteio_independente — SOMENTE FORMULÁRIO
+# sorteio_independente — formulário de cadastro
 
-Versão reformulada conforme a imagem 2 enviada. Uma única página de inscrição no sorteio Cesta Bebê. Não há landing page, apresentação, painel próprio, banners, prêmios adicionais nem menus. Apenas formulário, confirmação do número e os **Termos de Uso** em janela modal.
+Somente o formulário da referência, com Termos de Uso em janela modal.
 
-## 1. Supabase (MESMO banco do primeiro site)
+## Banco de dados existente
 
-1. Mantenha o projeto Supabase já usado pelo site anterior.
-2. Em **SQL Editor**, execute o arquivo **`supabase/atualizacao_formulario.sql`**. Ele adiciona campos ao cadastro sem eliminar tabelas, políticas, participantes nem a função do site anterior. Não execute de novo o `schema.sql` completo do primeiro sistema.
-3. Crie uma **nova campanha** na tabela `public.raffles`, com `status = 'active'`, `starts_at` e `ends_at` abrangendo a data atual, e copie seu `id`. Ela precisa ter um ID diferente da campanha do primeiro site.
-4. As inscrições deste formulário são gravadas na tabela `public.participants` do mesmo banco, com `raffle_id` da nova campanha. O banco bloqueia CPF e número repetidos **dentro de cada campanha**. O mesmo CPF cadastrado novamente recebe o mesmo número (00000–99999).
+Este projeto usa **as funções já existentes** `public.register_entry(p jsonb)` e `public.public_status()` do Supabase e a tabela `entries` indiretamente via RPC. **Não execute SQL de migração.**
 
-**Atenção:** como a tabela usa uma restrição pré-existente de WhatsApp por campanha, o mesmo WhatsApp com CPF diferente é rejeitado. O nome, CPF, telefone, e-mail e dados gestacionais ficam privados pela política RLS do esquema original. A chave `service_role` nunca vai ao frontend.
+**Importante:** o banco atualmente possui um único sorteio (draw `id = 1`), e as funções registram nele. Por isso os dois sites compartilham os mesmos participantes, CPF, números e sorteio. Para campanhas independentes é necessária uma futura mudança planejada do banco e das funções (não incluída neste ZIP).
 
-## 2. Vercel / GitHub
+## Configurar Vercel
 
-Os arquivos `package.json`, `index.html`, `src`, `vite.config.ts` e `vercel.json` estão **diretamente na raiz do ZIP**. Para substituir o repositório `danielph1/sorteio_independente`, envie o **conteúdo** do ZIP para a raiz desse repositório (não envolva em uma pasta adicional).
-
-Vercel:
-
-- Framework Preset: **Vite**
+- Framework: Vite
 - Root Directory: `./`
 - Install Command: `npm install`
 - Build Command: `npm run build`
 - Output Directory: `dist`
+- Variáveis: `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (somente chave pública; nunca service_role).
+- Remover a antiga `VITE_RAFFLE_ID` da Vercel se desejar, pois ela não é utilizada.
 
-Environment Variables:
+## Comportamento
 
-```
-VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
-VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA
-VITE_RAFFLE_ID=UUID_DA_NOVA_CAMPANHA
-```
+Envia nome, CPF, WhatsApp, semanas de gestação, cidade, UF, email, previsão de parto, origem, emprego formal e consentimentos à RPC `register_entry`. A resposta inclui `raffle_number`, `protocol` e `existing`. Para CPF já cadastrado, retorna o número existente enquanto o sorteio estiver aberto, conforme a função atual.
 
-Após salvar as variáveis e enviar os arquivos para GitHub, faça um novo deploy. A conexão usa a **mesma URL/chave pública** do primeiro site, mas um `VITE_RAFFLE_ID` novo. Não colocar senhas ou `service_role` no frontend.
+O site **não envia WhatsApp automaticamente**; apenas exibe número e protocolo na tela. Para isso, seria necessária integração própria.
 
-## 3. Campos e comportamento
+## Antes de lançar
 
-- Nome completo
-- CPF (validação dos dígitos verificadores)
-- WhatsApp com DDD
-- Semanas de gestação
-- Cidade, estado
-- E-mail
-- Data prevista do parto
-- Como conheceu o sorteio
-- Trabalho com carteira assinada: sim/não
-- Aceite do regulamento e Termos de Uso (obrigatório)
-- Autorização para novidades via WhatsApp (separada e opcional por respeito à LGPD)
-- Após inscrição válida, número com cinco dígitos; se o CPF já estava inscrito, retorna **o mesmo número**.
+Revise os Termos de Uso para incluir identificação da organizadora, datas, regras e forma de contato. Confirme as regras legais aplicáveis. Verifique no Supabase se os papéis públicos possuem permissão EXECUTE nas RPCs, sem expor as tabelas de participantes para leitura pública.
 
-A janela dos Termos de Uso é a única adição à interface de referência.
+## Instalar e testar
 
-## 4. Antes de divulgar o formulário
-
-- Preencha e revise o modelo de Termos de Uso no arquivo `src/App.tsx` (responsável, canal, período, data, entrega do prêmio, elegibilidade e base legal). A página não constitui regulamento completo.
-- **A referência menciona resultado pela Loteria Federal**, mas a função de sorteio do primeiro sistema (`draw_winner`) é aleatória e **não** usa a Loteria Federal. Não publique essa alegação como fato até configurar e documentar um método de apuração compatível, ou corrigir essa linha da interface.
-- O frontend apenas confirma o número na tela; **não envia WhatsApp automaticamente**. Para o envio real, é necessária uma integração WhatsApp autorizada no backend. O texto de consentimento foi mantido conforme a referência.
-- Dados de gestação são sensíveis. Defina retenção, responsável e controles de acesso adequados e verifique autorização aplicável a promoção comercial no Brasil.
-
-## Execução local
-
-```
-npm install
-cp .env.example .env
-# Preencha o .env com chaves públicas e ID da campanha
-npm run dev
-npm run build
-```
+`npm install`
+`npm run build`
+`npm run dev`
