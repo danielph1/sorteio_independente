@@ -2,14 +2,11 @@
 // Os eventos só são enviados quando o visitante autorizar rastreamento opcional.
 const PIXEL_ID = '1095628273514721';
 const CONSENT_KEY = 'sorteio_meta_pixel_consent_v1';
-type FBQ = ((...args: unknown[]) => void) & {
-  callMethod?: (...args: unknown[]) => void;
-  queue?: unknown[][];
-  loaded?: boolean;
-  version?: string;
-};
 declare global {
-  interface Window { fbq?: FBQ; _fbq?: FBQ; }
+  interface Window {
+    fbq?: (...args: unknown[]) => void;
+    installMetaPixel?: () => void;
+  }
 }
 let initialized = false;
 
@@ -27,23 +24,8 @@ export function hasPixelConsent(): boolean {
 
 export function enableMetaPixel(): void {
   if (typeof window === 'undefined' || !hasPixelConsent() || initialized) return;
-  initialized = true;
-  const fbq: FBQ = (...args: unknown[]) => {
-    if (fbq.callMethod) fbq.callMethod(...args);
-    else fbq.queue?.push(args);
-  };
-  fbq.queue = [];
-  fbq.loaded = true;
-  fbq.version = '2.0';
-  window.fbq = fbq;
-  window._fbq = fbq;
-  // Sem <noscript>: ele dispararia mesmo sem consentimento.
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-  document.head.appendChild(script);
-  fbq('init', PIXEL_ID);
-  fbq('track', 'PageView');
+  window.installMetaPixel?.();
+  initialized = typeof window.fbq === 'function';
 }
 
 export function setPixelConsent(granted: boolean): void {
