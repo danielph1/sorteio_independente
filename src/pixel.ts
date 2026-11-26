@@ -1,5 +1,4 @@
 // Pixel oficial Meta 1095628273514721.
-// Os eventos só são enviados quando o visitante autorizar rastreamento opcional.
 const PIXEL_ID = '1095628273514721';
 const CONSENT_KEY = 'sorteio_meta_pixel_consent_v1';
 type FBQ = ((...args: unknown[]) => void) & {
