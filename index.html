@@ -7,22 +7,28 @@
     <meta name="theme-color" content="#fcf7f8" />
     <meta name="description" content="Sorteio Cesta Bebê — inscrição gratuita para gestantes." />
     <title>Sorteio Cesta Bebê | Cadastro</title>
-    <!-- Meta Pixel Code: instalado no HEAD; ativado somente após consentimento -->
+    <!-- Meta Pixel Code -->
     <script>
-      window.installMetaPixel = function () {
-        if (window.fbq) return;
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '1095628273514721');
-        fbq('track', 'PageView');
-      };
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+
+    // O código-base fica no HEAD; consentimento é negado por padrão.
+    // Assim, o Pixel pode ser identificado, mas PageView/Lead só são enviados após aceite.
+    var metaConsent = 'denied';
+    try {
+      if (window.localStorage.getItem('sorteio_meta_pixel_consent_v1') === 'granted') metaConsent = 'granted';
+    } catch (_) { /* Sem acesso ao armazenamento: negar. */ }
+    fbq('consent', metaConsent === 'granted' ? 'grant' : 'revoke');
+    fbq('init', '1095628273514721');
+    if (metaConsent === 'granted') fbq('track', 'PageView');
     </script>
+    <!-- O fallback noscript foi omitido: não é possível obter consentimento sem JS. -->
     <!-- End Meta Pixel Code -->
   </head>
   <body>

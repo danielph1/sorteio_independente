@@ -1,20 +1,19 @@
-# Pixel Meta — ativo mediante autorização
+# Meta Pixel — Site 2
 
-Pixel oficial: `1095628273514721`, recebido do proprietário do site.
+**Pixel ID:** `1095628273514721`
 
-- `PageView`: disparado quando a pessoa autoriza o uso do Pixel ou abre novamente o site com a autorização armazenada.
-- `Lead`: disparado somente após uma **nova** inscrição confirmada pelo Supabase. CPF repetido não dispara `Lead`.
-- A autorização é opcional, independente do aceite obrigatório dos termos e do consentimento de WhatsApp.
-- Caso o usuário desmarque, enviamos `fbq('consent','revoke')` e não disparamos novos eventos no código do site.
-- O Pixel não recebe CPF, telefone, nome, e-mail, semanas de gestação ou data prevista do parto.
-- O fallback `<noscript>` foi intencionalmente omitido para evitar rastreamento de pessoas que não consentiram.
+- O código-base oficial está **diretamente em `index.html`, dentro de `<head>`**. Não há mais `window.installMetaPixel` ou reinicialização pelo React.
+- O arquivo `src/pixel.ts` controla o consentimento e executa `fbq('track', 'Lead')`.
+- `src/App.tsx` chama `trackConfirmedLead()` somente após uma inscrição nova confirmada por `register_entry`.
+- A caixa **Aceitar medição / Recusar** permanece no formulário.
+- Por privacidade, o envio de `PageView` e `Lead` só ocorre após autorização; o código-base já está presente no HTML mesmo antes disso. Se não houver JavaScript, a medição fica desabilitada (o `<noscript><img>` não foi incluído por isso).
 
-Sem variável adicional na Vercel. Mantenha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
+## Como verificar na Meta
 
-## Caixa de consentimento adicionada
-- O Site 2 agora apresenta um aviso discreto fixo no rodapé na primeira visita, com **Recusar** e **Aceitar medição**.
-- Aceitar: grava a autorização no navegador e inicia `PageView` via `fbq`.
-- Recusar: não carrega o script do Meta Pixel; o formulário continua utilizável.
-- A visitante pode reabrir as escolhas em **Configurar medição de visitas**.
-- A caixa não altera o `/admin`, o Supabase, as regras de inscrição ou o Pixel ID.
-- O navegador pode bloquear scripts de publicidade; confira o Meta Pixel Helper e Eventos de Teste após autorizar.
+1. Publique a atualização no Site 2 e abra a URL de produção (não a prévia antiga).
+2. Abra o **código-fonte da página** (`Ctrl + U`) e encontre `1095628273514721` e `fbevents.js`.
+3. No site, clique em **Aceitar medição** e teste um `PageView` no Gerenciador de Eventos da Meta.
+4. Cadastre um CPF ainda não inscrito para verificar `Lead`. Inscrições duplicadas não disparam outro `Lead`.
+5. No Brave, desligue o Shields apenas para esse teste, pois ele pode bloquear o carregamento externo do Meta Pixel.
+
+Observação: ter o código no HTML não comprova que a Meta recebeu o evento; confirme em **Eventos de teste**.
