@@ -25,7 +25,7 @@
       if (window.localStorage.getItem('sorteio_meta_pixel_consent_v1') === 'granted') metaConsent = 'granted';
     } catch (_) { /* Sem acesso ao armazenamento: negar. */ }
     fbq('consent', metaConsent === 'granted' ? 'grant' : 'revoke');
-    fbq('init', '1095628273514721');
+    fbq('init', '1537296521786528');
     if (metaConsent === 'granted') fbq('track', 'PageView');
     </script>
     <!-- O fallback noscript foi omitido: não é possível obter consentimento sem JS. -->

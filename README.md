@@ -36,10 +36,20 @@ No banco antigo, nenhuma inscrição nova desse teste deve aparecer.
 
 ## Notas
 - `source` é sempre identificado como `SITE_02`, e as UTMs seguem como sufixo.
-- O Pixel `1095628273514721` permanece na página, condicionado a consentimento.
+- O Pixel `1537296521786528` está instalado na página, condicionado a consentimento.
 - O painel `/admin` precisa de um usuário novo do Supabase Auth deste projeto.
 - O método de sorteio e a comunicação publicitária devem refletir o regulamento e as autorizações necessárias antes do lançamento.
 - Não envie CPF/telefones de participantes para o Pixel; não exponha segredos do Supabase no navegador.
 
 ## Aviso de consentimento Meta Pixel
 O cadastro público exibe um box no rodapé somente enquanto o visitante não escolheu aceitar/recusar medição. A escolha é opcional e armazenada localmente. O botão **Configurar medição de visitas** permite mudar a escolha. `PageView` requer aceite prévio; `Lead` só é disparado após nova inscrição confirmada. Nenhuma nova variável de ambiente é necessária.
+
+
+## Pixel atualizado: 1537296521786528
+- Este pacote substitui o identificador anterior no `<head>` pelo novo Pixel **1537296521786528**.
+- O código-base `fbevents.js` está em `index.html`, com `fbq('init', '1537296521786528')`.
+- `src/pixel.ts` mantém `PageView`/`Lead` condicionados à escolha **Aceitar medição** na caixa de consentimento. Sem aceite, o evento não é enviado.
+- Inscrições novas confirmadas pelo Supabase geram `Lead`; tentativas com CPF já existente não o geram.
+- Não inclui a imagem `<noscript>` fornecida pela Meta porque ela poderia rastrear visitas sem que a pessoa tivesse como escolher consentir quando o JavaScript está desativado.
+- Após publicar o novo ZIP, **confirme se a Vercel publicou a nova versão** e teste em Eventos de teste da Meta o Pixel **1537296521786528**. No Brave, extensões anti-rastreamento podem bloquear a Meta mesmo com consentimento.
+- Não configure mais o ID antigo neste projeto nem insira uma segunda cópia do Pixel no admin.

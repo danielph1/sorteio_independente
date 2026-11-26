@@ -90,7 +90,7 @@ create table public.federal_history (
 create table public.settings (
   id integer primary key default 1 check (id=1),
   site_name text not null default 'Sorteio Cesta Bebê - Site 2',
-  meta_pixel_id text default '1095628273514721',
+  meta_pixel_id text default '1537296521786528',
   whatsapp_number text default '',
   whatsapp_message text default 'Olá! Fiz minha inscrição no Sorteio Cesta Bebê.',
   instagram text default '',
