@@ -69,3 +69,27 @@
   .field-grid { grid-template-columns: 1fr; }
   .heading h1 { font-size: 19px; }
 }
+
+/* Caixa discreta de consentimento opcional — semelhante à do Site 1. */
+.privacy-preferences-link{margin:12px auto 0;border:0;background:transparent;color:#7790a6;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.privacy-preferences-link:hover{color:#c2477c}
+.pixel-consent-banner{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:20;width:min(900px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 22px;border:1px solid #eeddd6;border-radius:18px;background:rgba(255,253,250,.98);box-shadow:0 10px 35px rgba(55,48,53,.16);color:#334b42}
+.pixel-consent-copy{flex:1;min-width:0}
+.pixel-consent-copy strong{display:block;font-weight:800;font-size:14px;margin-bottom:7px}
+.pixel-consent-copy p{margin:0;font-size:12px;line-height:1.5;color:#65746e}
+.pixel-consent-link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:2px;color:inherit;font:inherit}
+.pixel-consent-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.pixel-consent-actions button{min-height:42px;border-radius:999px;padding:0 17px;font-size:13px;font-weight:800;white-space:nowrap}
+.pixel-consent-deny{border:1px solid #e8d9d3;background:#fffaf8;color:#425e51}
+.pixel-consent-accept{border:1px solid #537b60;background:#537b60;color:#fff}
+.pixel-consent-deny:hover{background:#f8e9e7}
+.pixel-consent-accept:hover{background:#446a50}
+.modal-backdrop{z-index:30}
+@media(max-width:600px){
+  .pixel-consent-banner{bottom:10px;padding:17px 16px;display:block;border-radius:16px}
+  .pixel-consent-copy strong{font-size:14px}
+  .pixel-consent-copy p{font-size:12px}
+  .pixel-consent-actions{margin-top:14px;display:grid;grid-template-columns:1fr 1fr}
+  .pixel-consent-actions button{white-space:normal;min-height:45px;padding:8px;font-size:12px}
+  .privacy-preferences-link{font-size:12px}
+}

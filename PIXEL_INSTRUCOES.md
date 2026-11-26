@@ -10,3 +10,11 @@ Pixel oficial: `1095628273514721`, recebido do proprietário do site.
 - O fallback `<noscript>` foi intencionalmente omitido para evitar rastreamento de pessoas que não consentiram.
 
 Sem variável adicional na Vercel. Mantenha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
+
+## Caixa de consentimento adicionada
+- O Site 2 agora apresenta um aviso discreto fixo no rodapé na primeira visita, com **Recusar** e **Aceitar medição**.
+- Aceitar: grava a autorização no navegador e inicia `PageView` via `fbq`.
+- Recusar: não carrega o script do Meta Pixel; o formulário continua utilizável.
+- A visitante pode reabrir as escolhas em **Configurar medição de visitas**.
+- A caixa não altera o `/admin`, o Supabase, as regras de inscrição ou o Pixel ID.
+- O navegador pode bloquear scripts de publicidade; confira o Meta Pixel Helper e Eventos de Teste após autorizar.

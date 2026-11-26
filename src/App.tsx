@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Gift, LockKeyhole, MessageCircle, ShieldCheck, Ticket, X } from 'lucide-react';
 import { configured, configMessage, db, type PublicStatus, type RegistrationResult } from './supabase';
 import './style.css';
-import { enableMetaPixel, hasPixelConsent, setPixelConsent, trackConfirmedLead } from './pixel';
+import { enableMetaPixel, getPixelConsentChoice, setPixelConsent, trackConfirmedLead } from './pixel';
 import { getCadastroSource } from './origem';
 
 const states = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
@@ -69,7 +69,11 @@ export default function App() {
   const [protocol, setProtocol] = useState('');
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
-  const [pixelAllowed, setPixelAllowed] = useState(hasPixelConsent);
+  const [consentBannerOpen, setConsentBannerOpen] = useState(() => getPixelConsentChoice() === null);
+  const updatePixelChoice = (granted: boolean) => {
+    setPixelConsent(granted);
+    setConsentBannerOpen(false);
+  };
   const change = <K extends keyof FormValues>(field: K, value: FormValues[K]) => setForm(old => ({...old, [field]: value}));
 
   useEffect(() => { enableMetaPixel(); }, []);
@@ -148,7 +152,7 @@ export default function App() {
             <label className="field full">E-mail<input required type="email" maxLength={254} autoComplete="email" placeholder="seuemail@exemplo.com" value={form.email} onChange={e => change('email',e.target.value)} /></label>
             <div className="field-grid"><label className="field">Data prevista do parto<BrazilianDate required value={form.dueDate} onChange={value => change('dueDate',value)}/></label><label className="field">Como conheceu o sorteio?<select required value={form.origin} onChange={e => change('origin',e.target.value)}><option value="">Selecione</option>{origins.map(source => <option key={source} value={source}>{source}</option>)}</select></label></div>
             <fieldset className="employment"><legend>Você trabalha de carteira assinada?</legend><div className="employment-options"><label className={form.employed==='yes'?'picked':''}><input type="radio" name="employed" required checked={form.employed==='yes'} onChange={() => change('employed','yes')}/>Sim</label><label className={form.employed==='no'?'picked':''}><input type="radio" name="employed" checked={form.employed==='no'} onChange={() => change('employed','no')}/>Não</label></div></fieldset>
-            <div className="consent"><label><input type="checkbox" required checked={form.rules} onChange={e => change('rules',e.target.checked)}/><span>Aceito o regulamento e autorizo o uso dos meus dados nesta promoção, conforme os <button className="text-link" type="button" onClick={() => setTermsOpen(true)}>Termos de Uso</button>. <strong>(obrigatório)</strong></span></label><label><input type="checkbox" checked={form.marketing} onChange={e => change('marketing',e.target.checked)}/><span>Autorizo receber novidades e os próximos sorteios no WhatsApp. <strong>(opcional)</strong></span></label><label><input type="checkbox" checked={pixelAllowed} onChange={e => { setPixelAllowed(e.target.checked); setPixelConsent(e.target.checked); }}/><span>Autorizo a medição de visitas e inscrições com o Meta Pixel para publicidade. <strong>(opcional)</strong></span></label></div>
+            <div className="consent"><label><input type="checkbox" required checked={form.rules} onChange={e => change('rules',e.target.checked)}/><span>Aceito o regulamento e autorizo o uso dos meus dados nesta promoção, conforme os <button className="text-link" type="button" onClick={() => setTermsOpen(true)}>Termos de Uso</button>. <strong>(obrigatório)</strong></span></label><label><input type="checkbox" checked={form.marketing} onChange={e => change('marketing',e.target.checked)}/><span>Autorizo receber novidades e os próximos sorteios no WhatsApp. <strong>(opcional)</strong></span></label></div>
             <div className="hint"><MessageCircle size={17}/><span>Ao enviar, autorizo receber pelo WhatsApp informado informações sobre esta inscrição e pela página <b>Mamãe, seu direito é prioridade.</b></span></div>
             <input className="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.trap} onChange={e => change('trap',e.target.value)} />
             {(error || readyError) && <div className="error" role="alert">{error || readyError}</div>}
@@ -158,7 +162,18 @@ export default function App() {
         </>}
       </section>
       <div className="trust"><span><CheckCircle2 size={12}/>100% gratuito</span><span><ShieldCheck size={12}/>Consulte o regulamento para o resultado</span><span><Ticket size={12}/>Número de 00000 a 99999</span></div>
+      <button className="privacy-preferences-link" type="button" onClick={() => setConsentBannerOpen(true)}>Configurar medição de visitas</button>
     </main>
+    {consentBannerOpen && <section className="pixel-consent-banner" role="region" aria-label="Privacidade e tecnologias de medição">
+      <div className="pixel-consent-copy">
+        <strong>Privacidade e tecnologias de medição</strong>
+        <p>Com sua autorização, usamos o Meta Pixel para medir anúncios e visitas. Você pode aceitar ou recusar sem afetar sua inscrição. Saiba mais nos <button type="button" className="pixel-consent-link" onClick={() => setTermsOpen(true)}>Termos de Uso</button>.</p>
+      </div>
+      <div className="pixel-consent-actions">
+        <button type="button" className="pixel-consent-deny" onClick={() => updatePixelChoice(false)}>Recusar</button>
+        <button type="button" className="pixel-consent-accept" onClick={() => updatePixelChoice(true)}>Aceitar medição</button>
+      </div>
+    </section>}
     {termsOpen && <Terms onClose={() => setTermsOpen(false)}/>}
   </>;
 }

@@ -40,3 +40,6 @@ No banco antigo, nenhuma inscrição nova desse teste deve aparecer.
 - O painel `/admin` precisa de um usuário novo do Supabase Auth deste projeto.
 - O método de sorteio e a comunicação publicitária devem refletir o regulamento e as autorizações necessárias antes do lançamento.
 - Não envie CPF/telefones de participantes para o Pixel; não exponha segredos do Supabase no navegador.
+
+## Aviso de consentimento Meta Pixel
+O cadastro público exibe um box no rodapé somente enquanto o visitante não escolheu aceitar/recusar medição. A escolha é opcional e armazenada localmente. O botão **Configurar medição de visitas** permite mudar a escolha. `PageView` requer aceite prévio; `Lead` só é disparado após nova inscrição confirmada. Nenhuma nova variável de ambiente é necessária.
