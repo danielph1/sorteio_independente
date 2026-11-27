@@ -53,3 +53,8 @@ O cadastro público exibe um box no rodapé somente enquanto o visitante não es
 - Não inclui a imagem `<noscript>` fornecida pela Meta porque ela poderia rastrear visitas sem que a pessoa tivesse como escolher consentir quando o JavaScript está desativado.
 - Após publicar o novo ZIP, **confirme se a Vercel publicou a nova versão** e teste em Eventos de teste da Meta o Pixel **1537296521786528**. No Brave, extensões anti-rastreamento podem bloquear a Meta mesmo com consentimento.
 - Não configure mais o ID antigo neste projeto nem insira uma segunda cópia do Pixel no admin.
+
+
+## Validacao de WhatsApp (atualizacao)
+
+Apos atualizar o site na Vercel, execute no **Supabase do Site 2** apenas `supabase/04_VALIDAR_TELEFONE_SITE_02.sql`. Leia `VALIDACAO_WHATSAPP.md` para entender as limitacoes. Nao rode o script inicial `01_BANCO_NOVO_SITE_02.sql` novamente, e nao execute este SQL no Site 1.

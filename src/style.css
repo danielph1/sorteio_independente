@@ -93,3 +93,18 @@
   .pixel-consent-actions button{white-space:normal;min-height:45px;padding:8px;font-size:12px}
   .privacy-preferences-link{font-size:12px}
 }
+
+
+/* Validação do WhatsApp sem alterar a disposição do formulário. */
+.field input[aria-invalid="true"] {
+  border-color: #d45f79;
+  background: #fff7f9;
+}
+.phone-validation-message {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #b63f5e;
+  font-weight: 500;
+}

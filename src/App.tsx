@@ -4,6 +4,7 @@ import { configured, configMessage, db, type PublicStatus, type RegistrationResu
 import './style.css';
 import { enableMetaPixel, getPixelConsentChoice, setPixelConsent, trackConfirmedLead } from './pixel';
 import { getCadastroSource } from './origem';
+import { normalizeBrazilianMobile, validateBrazilianMobile } from './telefone';
 
 const states = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 const origins = ['Instagram', 'Facebook', 'WhatsApp', 'Indicação', 'Outros'];
@@ -20,8 +21,10 @@ const initial: FormValues = {
 const numbersOnly = (value: string) => value.replace(/\D/g, '');
 const formatCPF = (raw: string) => numbersOnly(raw).slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2');
 const formatPhone = (raw: string) => {
-  const n = numbersOnly(raw).slice(0, 11);
-  return n.length < 3 ? n : `(${n.slice(0,2)}) ${n.slice(2,7)}${n.length>7?'-'+n.slice(7):''}`;
+  const n = normalizeBrazilianMobile(raw).slice(0, 11);
+  if (n.length <= 2) return n;
+  const mask = n.length <= 7 ? n.slice(2) : n.slice(2, 7) + '-' + n.slice(7);
+  return `(${n.slice(0, 2)}) ${mask}`;
 };
 function validCPF(input: string) {
   const cpf = numbersOnly(input);
@@ -69,12 +72,15 @@ export default function App() {
   const [protocol, setProtocol] = useState('');
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [consentBannerOpen, setConsentBannerOpen] = useState(() => getPixelConsentChoice() === null);
   const updatePixelChoice = (granted: boolean) => {
     setPixelConsent(granted);
     setConsentBannerOpen(false);
   };
   const change = <K extends keyof FormValues>(field: K, value: FormValues[K]) => setForm(old => ({...old, [field]: value}));
+  const phoneStatus = validateBrazilianMobile(form.phone);
+  const phoneFeedback = (phoneTouched || normalizeBrazilianMobile(form.phone).length === 11) && form.phone.length > 0 && !phoneStatus.valid ? phoneStatus.message : '';
 
   useEffect(() => { enableMetaPixel(); }, []);
 
@@ -96,8 +102,9 @@ export default function App() {
     if (form.trap) return;
     if (!db || !raffle || !isOpen) { setError('Inscrições indisponíveis no momento.'); return; }
     if (!validCPF(form.cpf)) { setError('Confira o CPF informado.'); return; }
-    const digits = numbersOnly(form.phone);
-    if (digits.length !== 11 || digits[2] !== '9') { setError('Informe um WhatsApp celular com DDD.'); return; }
+    const phoneCheck = validateBrazilianMobile(form.phone);
+    if (!phoneCheck.valid) { setPhoneTouched(true); setError(phoneCheck.message); return; }
+    const digits = normalizeBrazilianMobile(form.phone);
     const weeks = Number(form.weeks);
     if (!Number.isInteger(weeks) || weeks < 1 || weeks > 45) { setError('Informe as semanas de gestação (1 a 45).'); return; }
     if (!form.name.trim() || !form.city.trim() || !form.state || !form.email.trim() || !form.dueDate || !form.origin || !form.employed || !form.rules) {
@@ -142,11 +149,11 @@ export default function App() {
       <header className="site-brand"><div className="brand-mark">♥</div><div><strong>Sorteio Cesta Bebê</strong><span>EXCLUSIVO PARA GESTANTES</span></div></header>
       <div className="heading"><div className="tag">♥ SÓ PARA GESTANTES</div><h1>Preencha o formulário para garantir o<br className="desktop-break"/> seu número do sorteio</h1><p>Cesta completa para o bebê · participação gratuita · número sai na hora</p></div>
       <section className="form-card" aria-label="Inscrição no sorteio">
-        {ticketNumber !== null ? <div className="confirmed"><CheckCircle2 size={35} color="#20a56c"/><h2>{alreadyRegistered ? 'Inscrição já existente!' : 'Inscrição confirmada!'}</h2><p>Este é o seu número para o sorteio:</p><div className="ticket-number"><Ticket size={20}/>{String(ticketNumber).padStart(5,'0')}</div><p>Guarde este número e o protocolo. Se informar novamente o mesmo CPF, receberá o mesmo número.</p><p>Protocolo: <strong>{protocol}</strong></p><button type="button" className="submit-button" onClick={() => { setTicketNumber(null); setProtocol(''); setAlreadyRegistered(false); setForm(initial); }}>Voltar ao formulário</button></div> : <>
+        {ticketNumber !== null ? <div className="confirmed"><CheckCircle2 size={35} color="#20a56c"/><h2>{alreadyRegistered ? 'Inscrição já existente!' : 'Inscrição confirmada!'}</h2><p>Este é o seu número para o sorteio:</p><div className="ticket-number"><Ticket size={20}/>{String(ticketNumber).padStart(5,'0')}</div><p>Guarde este número e o protocolo. Se informar novamente o mesmo CPF, receberá o mesmo número.</p><p>Protocolo: <strong>{protocol}</strong></p><button type="button" className="submit-button" onClick={() => { setTicketNumber(null); setProtocol(''); setAlreadyRegistered(false); setPhoneTouched(false); setForm(initial); }}>Voltar ao formulário</button></div> : <>
           <h2>Garanta o seu número</h2><p className="form-note">100% gratuito, só para gestantes. O número sai na hora.<br/><span>Todos os campos são obrigatórios, exceto as novidades por WhatsApp.</span></p>
           <form onSubmit={submit}>
             <label className="field full">Nome completo<input required minLength={3} maxLength={120} autoComplete="name" placeholder="Como no seu documento" value={form.name} onChange={e => change('name',e.target.value)} /></label>
-            <div className="field-grid"><label className="field">CPF<input required inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" value={form.cpf} onChange={e => change('cpf',formatCPF(e.target.value))} maxLength={14}/></label><label className="field">WhatsApp com DDD<input required inputMode="tel" type="tel" autoComplete="tel" placeholder="(00) 00000-0000" value={form.phone} onChange={e => change('phone',formatPhone(e.target.value))} /></label></div>
+            <div className="field-grid"><label className="field">CPF<input required inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" value={form.cpf} onChange={e => change('cpf',formatCPF(e.target.value))} maxLength={14}/></label><label className="field">WhatsApp com DDD<input required inputMode="tel" type="tel" autoComplete="tel-national" placeholder="(00) 00000-0000" value={form.phone} maxLength={15} onBlur={() => setPhoneTouched(true)} onChange={e => { change('phone', formatPhone(e.target.value)); setError(''); }} aria-invalid={Boolean(phoneFeedback)} aria-describedby={phoneFeedback ? 'phone-error' : undefined} />{phoneFeedback && <small id="phone-error" className="phone-validation-message" role="alert">{phoneFeedback}</small>}</label></div>
             <div className="field-grid"><label className="field">Semanas de gestação<input required inputMode="numeric" type="number" min={1} max={45} placeholder="Ex.: 24" value={form.weeks} onChange={e => change('weeks',e.target.value)} /></label><label className="field">Cidade<input required minLength={2} maxLength={100} placeholder="Sua cidade" value={form.city} onChange={e => change('city',e.target.value)} /></label></div>
             <label className="field short-field">Estado<select required value={form.state} onChange={e => change('state',e.target.value)}><option value="">UF</option>{states.map(state => <option key={state} value={state}>{state}</option>)}</select></label>
             <label className="field full">E-mail<input required type="email" maxLength={254} autoComplete="email" placeholder="seuemail@exemplo.com" value={form.email} onChange={e => change('email',e.target.value)} /></label>
