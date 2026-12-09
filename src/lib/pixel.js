@@ -1,4 +1,4 @@
-export const DEFAULT_META_PIXEL_ID = '1735980434763367';
+export const DEFAULT_META_PIXEL_ID = '1537296521786528';
 
 let loadedId = '';
 

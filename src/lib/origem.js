@@ -1,10 +1,10 @@
 /**
- * Identificador fixo do primeiro site, distinto do formulário independente.
+ * Identificador fixo do segundo site, independente do primeiro.
  * O Supabase já possui a coluna entries.source, preenchida pela RPC register_entry.
- * Exemplo salvo: SITE_01|utm_source=instagram|utm_campaign=blackfriday
+ * Exemplo salvo: SITE_02|utm_source=instagram|utm_campaign=blackfriday
  * A origem não muda quando a função retorna uma inscrição já existente.
  */
-export const SITE_ID = 'SITE_01';
+export const SITE_ID = 'SITE_02';
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
 const MAX_LENGTH = 300;
 
